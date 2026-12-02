@@ -49,3 +49,9 @@ FirstGame/
 ## 밸런스 조정
 
 `Game/GameEngine.cs` 맨 위의 상수와 `Game/UpgradeDefinition.cs`의 가격/성장률만 고치면 됩니다.
+
+## 플레이하기
+
+배포되면 여기서 바로 플레이할 수 있어요: **https://chanhong129.github.io/FirstGame/**
+
+`main`에 푸시하면 GitHub Actions가 자동으로 빌드해서 GitHub Pages에 올립니다. 처음 한 번은 저장소의 [Settings → Pages](https://github.com/Chanhong129/FirstGame/settings/pages)에서 Source를 **GitHub Actions**로 설정해야 해요.

@@ -1,0 +1,62 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Publish
+        run: dotnet publish FirstGame/FirstGame.csproj -c Release -o publish
+
+      - name: Prepare GitHub Pages
+        run: |
+          set -euo pipefail
+          ROOT="publish/wwwroot"
+          test -f "$ROOT/index.html"
+          test -d "$ROOT/_framework"
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("publish/wwwroot/index.html")
+          text = p.read_text(encoding="utf-8")
+          new, n = re.subn(r'<base\s+href="/"\s*/?>', '<base href="/FirstGame/" />', text, count=1)
+          if n != 1:
+              raise SystemExit(f"expected to rewrite one <base href>, found {n}")
+          p.write_text(new, encoding="utf-8")
+          print("base href set to /FirstGame/")
+          PY
+          cp "$ROOT/index.html" "$ROOT/404.html"
+          touch "$ROOT/.nojekyll"
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: publish/wwwroot
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
