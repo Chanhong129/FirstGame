@@ -1,0 +1,31 @@
+@using FirstGame.Game
+
+<button class="upgrade @(CanBuy ? "can-buy" : "")" disabled="@(!CanBuy)" @onclick="() => OnBuy.InvokeAsync(Definition.Id)">
+    <span class="u-icon">@Definition.Icon</span>
+    <span class="u-body">
+        <span class="u-title">@Definition.Name <small>보유 @Owned</small></span>
+        <span class="u-desc">@Definition.EffectLabel</span>
+        @if (HasTier)
+        {
+            <span class="u-tier">@GameEngine.UntilNextTier(Owned)개 더 사면 생산량 ×2</span>
+        }
+    </span>
+    <span class="u-cost">
+        <b>@NumberFormatter.Short(Cost)</b>
+        <small>@(Count > 1 ? $"×{Count}" : "크레딧")</small>
+    </span>
+</button>
+
+@code {
+    [Parameter, EditorRequired] public UpgradeDefinition Definition { get; set; } = default!;
+    [Parameter] public int Owned { get; set; }
+    [Parameter] public double Credits { get; set; }
+
+    /// <summary>한 번에 구매할 개수 (1 / 10 / 최대).</summary>
+    [Parameter] public int Count { get; set; } = 1;
+    [Parameter] public EventCallback<string> OnBuy { get; set; }
+
+    private double Cost => Definition.TotalCost(Owned, Count);
+    private bool CanBuy => Credits >= Cost;
+    private bool HasTier => Definition.Id is Upgrades.Solar or Upgrades.Crew or Upgrades.Engine;
+}

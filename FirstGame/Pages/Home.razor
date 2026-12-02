@@ -1,0 +1,186 @@
+@page "/"
+@implements IDisposable
+@inject GameService Game
+@using FirstGame.Components
+@using FirstGame.Game
+
+<PageTitle>🚀 Mars Rocket Idle</PageTitle>
+
+@if (!_ready)
+{
+    <p class="loading">발사대 준비 중…</p>
+    return;
+}
+
+@{
+    var engine = Game.Engine;
+    var s = engine.State;
+    var next = engine.NextMilestone;
+}
+
+<header class="topbar">
+    <h1>🚀 Mars Rocket Idle</h1>
+    <span class="mission">미션 #@(s.Missions + 1)@(s.Missions > 0 ? $" · 영구 보너스 +{s.Missions * 25}%" : "")</span>
+</header>
+
+@* 알림 토스트 *@
+<div class="toasts">
+    @foreach (var n in _notices.Where(n => n.Expires > DateTime.UtcNow))
+    {
+        <div class="toast">@n.Text</div>
+    }
+</div>
+
+@if (Game.OfflineSeconds > 0)
+{
+    <div class="banner">
+        🌙 자리를 비운 <b>@NumberFormatter.Duration(Game.OfflineSeconds)</b> 동안에도 로켓은 계속 날았어요!
+        <button class="link" @onclick="Game.ClearOfflineMessage">확인</button>
+    </div>
+}
+
+<div class="layout">
+    <section class="col-left">
+        <div class="card stats">
+            <div class="stat big">
+                <span class="label">크레딧</span>
+                <span class="value">💰 @NumberFormatter.Short(s.Credits)</span>
+                <span class="sub">+@NumberFormatter.Short(engine.CreditsPerSecond)/초</span>
+            </div>
+            <div class="stat">
+                <span class="label">속도</span>
+                <span class="value">@NumberFormatter.Short(engine.SpeedKmPerSec) km/s</span>
+            </div>
+            <div class="stat">
+                <span class="label">비행 거리</span>
+                <span class="value">@NumberFormatter.Distance(s.DistanceKm)</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <RocketTrack Distance="s.DistanceKm" Speed="engine.SpeedKmPerSec" />
+            <p class="goal">
+                @if (engine.HasArrived)
+                {
+                    <text>🎉 화성에 도착했습니다!</text>
+                }
+                else if (engine.SpeedKmPerSec <= 0)
+                {
+                    <text>🔥 엔진을 구입하면 로켓이 출발해요!</text>
+                }
+                else if (next is not null)
+                {
+                    <text>다음 목표 <b>@next.Icon @next.Name</b> · @NumberFormatter.Distance(next.DistanceKm - s.DistanceKm) 남음
+                    (약 @NumberFormatter.Duration((next.DistanceKm - s.DistanceKm) / engine.SpeedKmPerSec))</text>
+                }
+            </p>
+        </div>
+
+        @if (engine.HasArrived)
+        {
+            <div class="card arrival">
+                <h2>🔴 화성 도착!</h2>
+                <p>새 미션을 시작하면 크레딧과 업그레이드는 초기화되지만, <b>모든 생산량 +25%</b> 영구 보너스를 얻어요.</p>
+                <button class="primary" @onclick="Game.StartNewMissionAsync">🚀 새 미션 시작</button>
+            </div>
+        }
+
+        <button class="click-btn" @onclick="Game.Click">
+            <span class="click-emoji">⚡</span>
+            <span>발전기 가동</span>
+            <small>클릭 +@NumberFormatter.Short(engine.ClickPower)</small>
+        </button>
+    </section>
+
+    <section class="col-right">
+        <div class="card">
+            <div class="shop-head">
+                <h2>업그레이드</h2>
+                <div class="seg" role="group" aria-label="구매 수량">
+                    <button class="@(_buyMode == 1 ? "on" : "")" @onclick="() => _buyMode = 1">×1</button>
+                    <button class="@(_buyMode == 10 ? "on" : "")" @onclick="() => _buyMode = 10">×10</button>
+                    <button class="@(_buyMode == 0 ? "on" : "")" @onclick="() => _buyMode = 0">최대</button>
+                </div>
+            </div>
+
+            @foreach (var def in Upgrades.All)
+            {
+                var owned = s.OwnedCount(def.Id);
+                var count = _buyMode == 0 ? Math.Max(1, engine.MaxAffordable(def.Id)) : _buyMode;
+                <UpgradeRow Definition="def" Owned="owned" Credits="s.Credits" Count="count" OnBuy="Buy" />
+            }
+        </div>
+
+        <div class="card milestones">
+            <h2>마일스톤</h2>
+            <ul>
+                @foreach (var m in Milestone.All)
+                {
+                    var done = s.ReachedMilestones.Contains(m.Id);
+                    <li class="@(done ? "done" : "")">
+                        <span>@(done ? "✅" : m.Icon) @m.Name</span>
+                        <small>@NumberFormatter.Distance(m.DistanceKm)</small>
+                    </li>
+                }
+            </ul>
+            <small class="hint">마일스톤마다 이번 미션의 크레딧 수입이 +10% 늘어요.</small>
+        </div>
+    </section>
+</div>
+
+<footer class="foot">
+    <span>자동 저장 중 · 총 클릭 @s.TotalClicks.ToString("N0")회</span>
+    <button class="link" @onclick="Game.SaveAsync">지금 저장</button>
+    @if (!_confirmReset)
+    {
+        <button class="link danger" @onclick="() => _confirmReset = true">초기화</button>
+    }
+    else
+    {
+        <button class="link danger" @onclick="ResetAsync">정말 처음부터 다시?</button>
+        <button class="link" @onclick="() => _confirmReset = false">취소</button>
+    }
+</footer>
+
+@code {
+    private record Notice(string Text, DateTime Expires);
+
+    private readonly List<Notice> _notices = new();
+    private bool _ready;
+    private bool _confirmReset;
+    private int _buyMode = 1; // 1, 10, 0(=최대)
+
+    protected override async Task OnInitializedAsync()
+    {
+        Game.Changed += OnGameChanged;
+        Game.Notice += OnNotice;
+        await Game.StartAsync();
+        _ready = true;
+    }
+
+    private void OnGameChanged() => InvokeAsync(StateHasChanged);
+
+    private void OnNotice(string text)
+    {
+        _notices.RemoveAll(n => n.Expires <= DateTime.UtcNow);
+        _notices.Add(new Notice(text, DateTime.UtcNow.AddSeconds(6)));
+    }
+
+    private void Buy(string id)
+    {
+        var count = _buyMode == 0 ? Math.Max(1, Game.Engine.MaxAffordable(id)) : _buyMode;
+        Game.Buy(id, count);
+    }
+
+    private async Task ResetAsync()
+    {
+        _confirmReset = false;
+        await Game.ResetAllAsync();
+    }
+
+    public void Dispose()
+    {
+        Game.Changed -= OnGameChanged;
+        Game.Notice -= OnNotice;
+    }
+}

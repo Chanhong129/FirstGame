@@ -1,0 +1,178 @@
+:root {
+    --bg: #0b1026;
+    --bg2: #151c3d;
+    --card: rgba(255, 255, 255, 0.07);
+    --card-border: rgba(255, 255, 255, 0.12);
+    --text: #eef1ff;
+    --muted: #9aa3cc;
+    --accent: #ff7a3d;
+    --accent2: #ffc247;
+    --good: #4ade80;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    min-height: 100%;
+    font-family: 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    background:
+        radial-gradient(1.5px 1.5px at 20px 30px, #fff8, transparent),
+        radial-gradient(1.5px 1.5px at 120px 90px, #fff6, transparent),
+        radial-gradient(1px 1px at 200px 160px, #fffa, transparent),
+        radial-gradient(1.5px 1.5px at 70px 200px, #fff7, transparent),
+        radial-gradient(ellipse at top, var(--bg2), var(--bg) 70%);
+    background-size: 240px 240px, 240px 240px, 240px 240px, 240px 240px, 100% 100%;
+    background-attachment: fixed;
+}
+
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; user-select: none; }
+button:disabled { cursor: not-allowed; }
+h1, h2 { margin: 0; }
+h2 { font-size: 1.05rem; }
+
+.app-shell {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: max(12px, env(safe-area-inset-top)) 12px max(24px, env(safe-area-inset-bottom));
+}
+
+/* ── 로딩 ── */
+.boot, .loading { display: grid; place-items: center; min-height: 80vh; text-align: center; color: var(--muted); }
+.boot-rocket { font-size: 4rem; animation: bob 1.2s ease-in-out infinite; }
+.loading-progress-text:after { content: var(--blazor-load-percentage-text, "Loading"); }
+@keyframes bob { 50% { transform: translateY(-14px) rotate(-6deg); } }
+
+/* ── 상단 ── */
+.topbar { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 4px 2px 12px; }
+.topbar h1 { font-size: 1.35rem; }
+.mission { color: var(--accent2); font-size: .85rem; }
+
+/* ── 카드 ── */
+.card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 12px;
+    backdrop-filter: blur(6px);
+}
+
+.layout { display: grid; gap: 0 14px; grid-template-columns: 1fr; }
+@media (min-width: 860px) { .layout { grid-template-columns: 1fr 1fr; align-items: start; } }
+
+/* ── 상태 ── */
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stat { display: flex; flex-direction: column; }
+.stat.big { grid-column: 1 / -1; }
+.stat .label { color: var(--muted); font-size: .75rem; letter-spacing: .04em; }
+.stat .value { font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stat.big .value { font-size: 2rem; color: var(--accent2); }
+.stat .sub { color: var(--good); font-size: .85rem; }
+
+/* ── 로켓 트랙 ── */
+.track { position: relative; height: 92px; margin: 6px 18px 4px; }
+.track-line, .track-fill { position: absolute; top: 34px; height: 6px; border-radius: 3px; }
+.track-line { left: 0; right: 0; background: rgba(255, 255, 255, .15); }
+.track-fill { left: 0; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .2s linear; }
+.marker { position: absolute; top: 24px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; opacity: .45; }
+.marker.reached { opacity: 1; }
+.m-icon { font-size: 1.3rem; line-height: 1; }
+.m-name { margin-top: 28px; font-size: .62rem; color: var(--muted); white-space: nowrap; position: absolute; top: 0; }
+.rocket { position: absolute; top: 0; transform: translateX(-50%); font-size: 1.9rem; transition: left .2s linear; filter: drop-shadow(0 0 8px #ff7a3d99); pointer-events: none; z-index: 2; }
+.rocket.flying { animation: shake .25s linear infinite; }
+@keyframes shake { 50% { transform: translateX(-50%) translateY(-2px); } }
+.goal { margin: 8px 0 0; font-size: .88rem; color: var(--muted); text-align: center; min-height: 1.3em; }
+.goal b { color: var(--text); }
+
+/* ── 클릭 버튼 ── */
+.click-btn {
+    width: 100%;
+    margin-bottom: 12px;
+    padding: 18px 12px;
+    border: 0;
+    border-radius: 18px;
+    background: linear-gradient(180deg, var(--accent2), var(--accent));
+    color: #2b1200;
+    font-weight: 800;
+    font-size: 1.15rem;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    box-shadow: 0 6px 0 #b4491b, 0 10px 24px #0008;
+    transition: transform .06s, box-shadow .06s;
+}
+.click-btn:active { transform: translateY(5px); box-shadow: 0 1px 0 #b4491b, 0 4px 10px #0008; }
+.click-btn small { font-weight: 600; opacity: .8; }
+.click-emoji { font-size: 2rem; }
+
+/* ── 상점 ── */
+.shop-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.seg { display: inline-flex; background: rgba(0, 0, 0, .3); border-radius: 10px; padding: 3px; }
+.seg button { border: 0; background: transparent; padding: 4px 12px; border-radius: 8px; color: var(--muted); font-size: .85rem; }
+.seg button.on { background: var(--accent); color: #2b1200; font-weight: 700; }
+
+.upgrade {
+    width: 100%;
+    display: flex; align-items: center; gap: 10px;
+    text-align: left;
+    padding: 10px;
+    margin-bottom: 8px;
+    border-radius: 12px;
+    border: 1px solid var(--card-border);
+    background: rgba(255, 255, 255, .04);
+    opacity: .55;
+}
+.upgrade.can-buy { opacity: 1; border-color: rgba(255, 194, 71, .6); background: rgba(255, 194, 71, .08); }
+.upgrade.can-buy:hover { background: rgba(255, 194, 71, .16); }
+.upgrade.can-buy:active { transform: scale(.985); }
+.u-icon { font-size: 1.8rem; width: 2.2rem; text-align: center; flex: none; }
+.u-body { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.u-title { font-weight: 700; }
+.u-title small { color: var(--muted); font-weight: 500; margin-left: 4px; }
+.u-desc { font-size: .8rem; color: var(--muted); }
+.u-tier { font-size: .72rem; color: var(--good); }
+.u-cost { display: flex; flex-direction: column; align-items: flex-end; flex: none; font-variant-numeric: tabular-nums; }
+.u-cost b { color: var(--accent2); }
+.u-cost small { color: var(--muted); font-size: .7rem; }
+
+/* ── 마일스톤 ── */
+.milestones ul { list-style: none; margin: 8px 0; padding: 0; }
+.milestones li { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed var(--card-border); color: var(--muted); }
+.milestones li.done { color: var(--text); }
+.hint { color: var(--muted); font-size: .75rem; }
+
+/* ── 도착 / 배너 / 토스트 ── */
+.arrival { border-color: var(--accent); text-align: center; background: rgba(255, 122, 61, .12); }
+.arrival p { color: var(--muted); font-size: .9rem; }
+.primary { border: 0; border-radius: 12px; padding: 12px 20px; font-weight: 800; background: var(--good); color: #052e16; }
+.banner { background: rgba(74, 222, 128, .12); border: 1px solid rgba(74, 222, 128, .4); border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; font-size: .9rem; }
+.toasts { position: fixed; left: 0; right: 0; top: max(10px, env(safe-area-inset-top)); display: flex; flex-direction: column; align-items: center; gap: 6px; z-index: 50; pointer-events: none; }
+.toast { background: #000d; border: 1px solid var(--accent2); color: var(--accent2); padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: .9rem; animation: pop .25s ease-out; }
+@keyframes pop { from { transform: translateY(-12px); opacity: 0; } }
+
+/* ── 푸터 ── */
+.foot { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: center; color: var(--muted); font-size: .8rem; padding-top: 8px; }
+.link { background: none; border: 0; padding: 2px 4px; color: var(--accent2); text-decoration: underline; font-size: inherit; }
+.link.danger { color: #ff7b7b; }
+
+/* ── Blazor 오류 표시 ── */
+#blazor-error-ui {
+    color-scheme: light only;
+    background: #ffffe0;
+    color: #222;
+    bottom: 0;
+    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+    box-sizing: border-box;
+    display: none;
+    left: 0;
+    padding: 0.6rem 1.25rem 0.7rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
+#blazor-error-ui .dismiss { cursor: pointer; position: absolute; right: 0.75rem; top: 0.5rem; }

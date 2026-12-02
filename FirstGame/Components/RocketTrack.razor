@@ -1,0 +1,58 @@
+@using FirstGame.Game
+
+@* 지구 → 화성 여정 트랙. 마일스톤이 같은 간격으로 놓이도록 구간별로 위치를 계산합니다. *@
+<div class="track" role="img" aria-label="로켓 위치">
+    <div class="track-line"></div>
+    <div class="track-fill" style="width:@Css(Position)%"></div>
+
+    <div class="marker reached" style="left:0%"><span class="m-icon">🌎</span><span class="m-name">지구</span></div>
+    @for (var i = 0; i < Milestone.All.Count; i++)
+    {
+        var m = Milestone.All[i];
+        var reached = Distance >= m.DistanceKm;
+        <div class="marker @(reached ? "reached" : "")" style="left:@Css((i + 1) * 100.0 / Milestone.All.Count)%">
+            <span class="m-icon">@m.Icon</span>
+            <span class="m-name">@ShortName(m)</span>
+        </div>
+    }
+
+    <div class="rocket @(Speed > 0 ? "flying" : "")" style="left:@Css(Position)%">🚀</div>
+</div>
+
+@code {
+    [Parameter] public double Distance { get; set; }
+    [Parameter] public double Speed { get; set; }
+
+    private double Position => TrackPosition(Distance);
+
+    private static string Css(double v) => v.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+
+    private static string ShortName(Milestone m) => m.Id switch
+    {
+        "karman" => "우주 경계",
+        "leo" => "저궤도",
+        "moon" => "달",
+        "belt" => "소행성대",
+        "mars" => "화성",
+        _ => m.Name
+    };
+
+    /// <summary>거리(km)를 0~100% 트랙 위치로 변환. 구간 내부는 로그 보간.</summary>
+    private static double TrackPosition(double km)
+    {
+        var all = Milestone.All;
+        var segment = 100.0 / all.Count;
+        var prev = 0.0;
+        for (var i = 0; i < all.Count; i++)
+        {
+            var next = all[i].DistanceKm;
+            if (km < next)
+            {
+                var t = Math.Log(1 + (km - prev)) / Math.Log(1 + (next - prev));
+                return i * segment + Math.Clamp(t, 0, 1) * segment;
+            }
+            prev = next;
+        }
+        return 100;
+    }
+}
