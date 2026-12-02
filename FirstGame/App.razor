@@ -1,6 +1,13 @@
-﻿<Router AppAssembly="@typeof(App).Assembly" NotFoundPage="typeof(Pages.NotFound)">
+<Router AppAssembly="@typeof(App).Assembly">
     <Found Context="routeData">
         <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)"/>
         <FocusOnNavigate RouteData="@routeData" Selector="h1" />
     </Found>
+    <NotFound>
+        <PageTitle>페이지를 찾을 수 없어요</PageTitle>
+        <LayoutView Layout="@typeof(MainLayout)">
+            <p role="alert">이 주소에는 아무것도 없어요.</p>
+            <p><a href="/">🏠 게임으로 돌아가기</a></p>
+        </LayoutView>
+    </NotFound>
 </Router>

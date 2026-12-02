@@ -1,11 +1,11 @@
 # 🚀 Mars Rocket Idle (FirstGame)
 
 화성까지 로켓을 날려 보내는 방치형(Idle/Incremental) 웹 게임입니다.
-**Blazor WebAssembly (.NET 10)** 로 만들었고, 게임 로직은 순수 C# 클래스로 분리되어 있어요.
+**Blazor WebAssembly (.NET 9)** 로 만들었고, 게임 로직은 순수 C# 클래스로 분리되어 있어요.
 
 ## 실행 방법
 
-필요한 것: [.NET 10 SDK](https://dotnet.microsoft.com/download)
+필요한 것: [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0) (Visual Studio 2022 17.12+ / 또는 단독 SDK)
 
 ```powershell
 cd FirstGame
